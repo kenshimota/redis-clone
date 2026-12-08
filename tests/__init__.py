@@ -1,4 +1,4 @@
-"""Tests for the Redis clone. Run with:
+"""Local tests for the Redis clone. Run them with:
 
-    uv run python -m unittest discover -s tests -t . -v
+    uv run pytest
 """

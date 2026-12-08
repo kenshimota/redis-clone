@@ -1,17 +1,8 @@
 """Smoke test for the test harness itself (stage: respond to PING)."""
 
-import unittest
-
-from tests.support import ServerHarness
+from tests.support import Connection
 
 
-class PingTest(unittest.TestCase):
-    def test_ping_replies_pong(self) -> None:
-        with ServerHarness() as server:
-            with server.connect() as conn:
-                conn.send("PING")
-                self.assertEqual(conn.read(), "PONG")
-
-
-if __name__ == "__main__":
-    unittest.main()
+def test_ping_replies_pong(conn: Connection) -> None:
+    conn.send("PING")
+    assert conn.read() == "PONG"

@@ -1,4 +1,23 @@
 import asyncio
+from app import extract_commands
+from app.extract_commands import ExtractCommands
+
+
+async def handle_command(s: str, writer: asyncio.StreamWriter) -> None:
+    s = s.strip()
+    cmd, *args = s.split(' ')
+    cmd = f"{cmd}".upper()
+
+    if cmd == "PING":
+        writer.write(b"+PONG\r\n")
+    elif cmd == "ECHO":
+        joined = " ".join(args)
+        joined.strip()
+        joined = "\r\n".join([f'${len(joined)}', f"{joined}\r\n"])
+        writer.write(joined.encode("utf-8"))
+
+    await writer.drain()
+
 
 async def handle_client(reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
     """function that handle connection for client
@@ -8,13 +27,20 @@ async def handle_client(reader: asyncio.StreamReader, writer: asyncio.StreamWrit
     Returns:
         None
     """
+    extractor = ExtractCommands()
+
     try:
         while True:
             data: bytes = await reader.read(1024)
             if not data:
                 break
-            writer.write(b"+PONG\r\n")
-            await writer.drain()
+
+            extractor.append(data)
+
+            while not extractor.is_empty():
+                command = extractor.next()
+                await handle_command(command, writer=writer)
+
     finally:
         writer.close()
         await writer.wait_closed()

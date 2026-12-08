@@ -15,10 +15,10 @@ permissions:
     resource: "*"
     effect: deny
   - action: shell
-    resource: "uv run python -m unittest *"
+    resource: "uv run pytest *"
     effect: allow
   - action: shell
-    resource: "python -m unittest *"
+    resource: "pytest *"
     effect: allow
   - action: shell
     resource: "git status *"
@@ -57,17 +57,18 @@ Si el alumno no sabe el número exacto, pídele el nombre o la descripción del 
 
 ## Infraestructura existente
 
-Usa `tests/support.py`, que ya arranca el handler real en un puerto libre, sin ocupar 6379:
+Usa `tests/support.py`, que ya arranca el handler real en un puerto libre, sin ocupar 6379. Las fixtures `server` y `conn` de `tests/conftest.py` ya lo envuelven:
 
 ```python
-from tests.support import ServerHarness
+from tests.support import Connection
 
-with ServerHarness() as server:
-    with server.connect() as conn:
-        conn.send("PING")          # comando RESP con argumentos str o bytes
-        assert conn.read() == "PONG"
+
+def test_ping_replies_pong(conn: Connection) -> None:
+    conn.send("PING")          # comando RESP con argumentos str o bytes
+    assert conn.read() == "PONG"
 ```
 
+- Usa la fixture `conn` para el caso normal y `server` cuando necesites más de una conexión (concurrencia).
 - `conn.send(*partes)` envía un comando completo.
 - `conn.send_raw(bytes)` envía bytes crudos (útil para comandos partidos entre paquetes o varios comandos en un solo `send`).
 - `conn.read()` devuelve `str` para `+`, `bytes` para `$`, `int` para `:`, `list` para `*`, y lanza `RedisError` para `-`.
@@ -77,8 +78,8 @@ with ServerHarness() as server:
 
 1. Pregunta el tema y espera respuesta.
 2. Lee `AGENTS.md`, el punto de entrada en `app/` y los tests que ya existan en `tests/` para no duplicar.
-3. Crea `tests/test_<etapa>.py` con `unittest` (sin dependencias nuevas): un test por comportamiento, nombres descriptivos, sin orden implícito ni `sleep` largos.
-4. Ejecuta `uv run python -m unittest discover -s tests -t . -v`.
+3. Crea `tests/test_<etapa>.py` con `pytest`: una función `def test_*` por comportamiento, con tipo `Connection` en `conn`, nombres descriptivos, sin orden implícito ni `sleep` largos. Usa `pytest.raises` para errores y `@pytest.mark.parametrize` para variantes.
+4. Ejecuta `uv run pytest`.
 5. Distingue los fallos esperados (funcionalidad que el alumno aún no implementa) de los fallos del harness, y corrige solo los segundos.
 6. Reporta y pide al alumno que implemente hasta ponerlos en verde.
 
