@@ -9,4 +9,5 @@ class RedisError(Exception):
     def __init__(writer: StreamWriter, message: str) -> None:
         out = RedisOutput()
         writer.write(out.error(message))
+        writer.drain()
         super.__init__(message)

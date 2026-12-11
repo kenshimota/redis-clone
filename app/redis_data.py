@@ -22,7 +22,7 @@ class SingletonMeta(type):
         return cls._instances[cls]
 
 
-class RedisData(metadata=SingletonMeta):
+class RedisData(metaclass=SingletonMeta):
 
     def __init__(self):
         self.data = {}
@@ -33,11 +33,12 @@ class RedisData(metadata=SingletonMeta):
         self.exp[key] = exp
 
     def get_data(self, key: str) -> Optional[str]:
+        print(f"fetching data key: {key}")
         if key not in self.data:
             return None
 
         now = datetime.now()
-        if now >= self.exp[key]:
+        if self.exp.get(key) and now >= self.exp[key]:
             self.exp.pop(key)
             self.data.pop(key)
             return None

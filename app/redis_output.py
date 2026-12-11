@@ -11,10 +11,14 @@ class RedisOutput:
     def error(self, s: str) -> bytes:
         return f"-ERR {s}\r\n".encode(ENCODE)
 
-    def bulk(self, s: Optional[str]) -> bytes:
-        if s is None:
-            return f"$-1\r\n".encode(ENCODE)
+    def bulk(self, s: Optional[str] = []) -> bytes:
+        if not s:
+            return "$-1\r\n".encode(ENCODE)
 
-        s = s.strip()
-        length = len(s)
-        return f"${length}\r\n{s}\r\n".encode(ENCODE)
+        output = ""
+        for current in s:
+            current = current.strip()
+            length = len(current)
+            output += f"${length}\r\n{current}\r\n"
+
+        return output.encode(ENCODE)
