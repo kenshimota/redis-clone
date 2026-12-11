@@ -1,6 +1,7 @@
 from typing import List
 from collections import deque
 
+
 class ExtractCommands:
     def __init__(self) -> None:
         self.buffer = []
@@ -13,7 +14,6 @@ class ExtractCommands:
         commands: List[str] = []
         f: set[str] = set(['\n', '\r'])
         s = buffer.decode('utf-8')
-
 
         while i < len(s):
             if s[i] in f:
@@ -50,7 +50,3 @@ class ExtractCommands:
 
     def is_empty(self) -> bool:
         return len(self.commands) == 0
-
-
-
-
