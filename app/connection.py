@@ -2,9 +2,7 @@ import asyncio
 from app import extract_commands
 from app.extract_commands import ExtractCommands
 
-
 DATA = {}
-
 
 async def handle_command(s: str, writer: asyncio.StreamWriter) -> None:
     s = s.strip()
