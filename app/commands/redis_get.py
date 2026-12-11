@@ -15,9 +15,8 @@ class RedisGet(RedisCommand):
 
         out = RedisOutput()
         data = RedisData().get_data(args[0])
-        print(RedisData().data)
-
-        print(data)
         if not data:
             writer.write(out.bulk([]))
+            return
+
         writer.write(out.bulk([data]))

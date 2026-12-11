@@ -1,4 +1,4 @@
-from typing import Optional
+from typing import Optional, List
 
 ENCODE = "utf-8"
 

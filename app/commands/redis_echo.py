@@ -13,6 +13,4 @@ class RedisEcho(RedisCommand):
             raise RedisError(writer, "faltan arguments")
 
         out = RedisOutput()
-        print("entro en echo")
-        print(out.bulk(args))
         writer.write(out.bulk(args))
