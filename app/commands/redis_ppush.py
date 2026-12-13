@@ -11,12 +11,15 @@ class RedisPPush(RedisCommand):
 
     def execute(self, writer: StreamWriter, args: List[str]) -> None:
         out = RedisOutput()
-        key, val = args
+        key, *vals = args
 
         arr = RedisData().get_data(key)
+
         if not arr:
             arr = []
 
-        arr.append(val)
+        for val in vals:
+            arr.append(val)
+
         RedisData().set_data(key, arr)
         writer.write(out.integer(len(arr)))
