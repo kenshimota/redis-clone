@@ -3,13 +3,15 @@ import asyncio
 
 from app.redis_error import RedisError
 from app.extract_commands import ExtractCommands
-from app.commands import redis_get, redis_echo, redis_command, redis_ping, redis_set
+from app.commands import redis_get, redis_echo, redis_command, redis_ping
+from app.commands import redis_set, redis_ppush
 
 COMMANDS = {
     "PING":  redis_ping.RedisPing,
     "GET": redis_get.RedisGet,
     "SET": redis_set.RedisSet,
     "ECHO": redis_echo.RedisEcho,
+    "RPUSH": redis_ppush.RedisPPush
 }
 
 
@@ -20,8 +22,6 @@ async def handle_command(s: str, writer: asyncio.StreamWriter) -> None:
 
     if not COMMANDS[cmd]:
         raise RedisError(writer, "command not found")
-
-    print("llegamos aqui")
 
     obj: redis_command.RedisCommand = COMMANDS[cmd]()
     obj.execute(writer, args)

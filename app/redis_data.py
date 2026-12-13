@@ -1,4 +1,4 @@
-from typing import Optional
+from typing import Optional, List
 from datetime import datetime
 
 
@@ -32,7 +32,7 @@ class RedisData(metaclass=SingletonMeta):
         self.data[key] = value
         self.exp[key] = exp
 
-    def get_data(self, key: str) -> Optional[str]:
+    def get_data(self, key: str) -> Optional[str | List[str]]:
         print(f"fetching data key: {key}")
         if key not in self.data:
             return None

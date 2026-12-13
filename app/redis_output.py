@@ -8,6 +8,9 @@ class RedisOutput:
     def simple(self, s: str) -> bytes:
         return f"+{s.strip()}\r\n".encode(ENCODE)
 
+    def integer(self, num: int) -> bytes:
+        return f":{num}\r\n".encode(ENCODE)
+
     def error(self, s: str) -> bytes:
         return f"-ERR {s}\r\n".encode(ENCODE)
 
