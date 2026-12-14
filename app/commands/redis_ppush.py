@@ -5,6 +5,7 @@ from datetime import datetime, timedelta
 from app.redis_data import RedisData
 from app.redis_output import RedisOutput
 from app.commands.redis_command import RedisCommand
+from app.redis_error import RedisError
 
 
 class RedisPPush(RedisCommand):
@@ -17,6 +18,9 @@ class RedisPPush(RedisCommand):
 
         if not arr:
             arr = []
+
+        if type(arr) != list:
+            raise RedisError(writer, "WRONGTYPE")
 
         for val in vals:
             arr.append(val)

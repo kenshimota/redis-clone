@@ -25,8 +25,24 @@ class RedisLRange(RedisCommand):
             writer.write(out.array([]))
             return
 
-        if len(data) <= j:
-            j = len(data) - 1
+        if type(data) != list:
+            raise RedisError(writer, "WRONGTYPE")
+
+        n: int = len(data)
+
+        if i < 0:
+            i = n + i
+
+        if j < 0:
+            j = n + j
+
+        if n <= j:
+            j = n - 1
+
+        if i < 0:
+            i = 0
+        if j < 0:
+            j = -1
 
         for index in range(i, j + 1):
             response.append(data[index])
