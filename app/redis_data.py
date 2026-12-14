@@ -28,7 +28,7 @@ class RedisData(metaclass=SingletonMeta):
         self.data = {}
         self.exp = {}
 
-    def set_data(self, key: str, value: str, exp: Optional[datetime] = None) -> None:
+    def set_data(self, key: str, value: str | List[str], exp: Optional[datetime] = None) -> None:
         self.data[key] = value
         self.exp[key] = exp
 
