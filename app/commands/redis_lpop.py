@@ -35,5 +35,5 @@ class RedisLPop(RedisCommand):
             res.append(val)
             count -= 1
 
-        data = out.array(res)  if count == 1 else out.bulk(res)
+        data = out.array(res) if len(res) > 1 else out.bulk(res)
         writer.write(data)

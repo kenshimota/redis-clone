@@ -14,7 +14,7 @@ class RedisOutput:
     def error(self, s: str) -> bytes:
         return f"-ERR {s}\r\n".encode(ENCODE)
 
-    def array(self, s: Optional[str] = []) -> bytes:
+    def array(self, s: Optional[str|List[str]] = []) -> bytes:
         if not s or len(s) == 0:
             return "*0\r\n".encode(ENCODE)
 
@@ -22,15 +22,17 @@ class RedisOutput:
         out += self._bulk(s)
         return out.encode(ENCODE)
 
-    def bulk(self, s: Optional[str] = []) -> bytes:
+    def bulk(self, s: Optional[str|List[str]] = []) -> bytes:
         if not s:
             return "$-1\r\n".encode(ENCODE)
         return self._bulk(s).encode(ENCODE)
 
-    def _bulk(self, s: Optional[str] = []) -> str:
+    def _bulk(self, s: Optional[str|List[str]] = []) -> str:
         output = ""
+
         for current in s:
             current = current.strip()
             length = len(current)
             output += f"${length}\r\n{current}\r\n"
+        
         return output
