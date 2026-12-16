@@ -3,7 +3,7 @@ import asyncio
 
 from app.redis_error import RedisError
 from app.extract_commands import ExtractCommands
-from app.commands import redis_get, redis_echo, redis_command, redis_ping
+from app.commands import redis_get, redis_echo, redis_command, redis_lpop, redis_ping
 from app.commands import redis_set, redis_ppush, redis_lrange, redis_lpush, redis_llen
 
 COMMANDS = {
@@ -14,7 +14,8 @@ COMMANDS = {
     "RPUSH": redis_ppush.RedisPPush,
     "LRANGE": redis_lrange.RedisLRange,
     "LPUSH": redis_lpush.RedisLPush,
-    "LLEN": redis_llen.RedisLLen
+    "LLEN": redis_llen.RedisLLen,
+    "LPOP": redis_lpop.RedisLPop,
 }
 
 
